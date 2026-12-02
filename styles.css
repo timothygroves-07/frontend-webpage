@@ -352,6 +352,19 @@ a { text-underline-offset: .2em; text-decoration-thickness: 1px; }
 @media (min-width: 992px) { .jetzt-wert { font-size: clamp(2.6rem, 4.2vw, 5rem); } }
 @media (max-width: 575.98px) { .jetzt-feld { padding: 1rem; min-height: 11rem; } }
 .jetzt-wert small { font-size: .35em; margin-left: .2em; letter-spacing: 0; vertical-align: top; }
+.nachbar {
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(236, 235, 230, .3);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  align-items: center;
+  justify-content: space-between;
+}
+.nachbar-text { margin: 0; max-width: 44rem; font-weight: 300; font-size: 1.05rem; }
+.nachbar-text .label { color: var(--terra); margin-right: .6rem; }
+.nachbar .knopf { margin-top: 0; }
 .jetzt-quelle { margin-top: 1.2rem; color: rgba(236, 235, 230, .45); }
 .status {
   font-family: var(--font-mono);

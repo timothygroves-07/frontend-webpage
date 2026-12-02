@@ -125,6 +125,20 @@ $(function () {
   $('#jetzt-zeit').text(ortszeit());
 
   // =========================================================
+  // HTTP-Übung: GET-Request auslösen
+  // Die Suchanfrage wird als Query-String an die URL gehängt:
+  // https://www.google.com/search?q=cinghiale+toscana&udm=2
+  //   q   = Suchbegriff (Key-Value-Paar)
+  //   udm = 2 heisst bei Google "Bilder"
+  // =========================================================
+  const LIEBLINGSTIER = 'cinghiale toscana';   // Wildschwein
+
+  $('#btn-cinghiale').on('click', function () {
+    const url = 'https://www.google.com/search?' + $.param({ q: LIEBLINGSTIER, udm: 2 });
+    window.open(url, '_blank', 'noopener');   // neues Fenster, GET-Request an Google
+  });
+
+  // =========================================================
   // Räume: Vorschaubild folgt der Maus (nur Desktop)
   // =========================================================
   const $vorschau = $('.raum-vorschau');

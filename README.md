@@ -12,6 +12,7 @@ Frontend-Projekt aus Modul 293: eine statische Website zur Vermietung einer (fik
 - `img/villa/`: Fotos von Unsplash
 - `docs/wireframe.drawio`: Wireframe (draw.io, noch aus der ersten Version)
 - `docs/validierung-und-tests.md`: W3C- und PageSpeed-Resultate mit Analyse
+- `docs/http-protokoll.md`: HTTP-Übungen und Repetitionsfragen
 
 ## Technik
 
@@ -49,7 +50,6 @@ Die Seite läuft über GitHub Pages (Branch `main`, Root). Jeder Push auf `main`
 
 ## Noch offen
 
-- Button für die Google-Bildersuche (GET-Übung)
 - Neue webhook.site-URL einsetzen (alte seit 26.11.2026 abgelaufen)
 - Erkenntnisse aus PageSpeed umsetzen (siehe `docs/validierung-und-tests.md`)
 - Wireframe an das neue Design anpassen
