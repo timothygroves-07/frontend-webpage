@@ -1,0 +1,98 @@
+/* Villa Calce · Verwaltung (baut auf styles.css auf) */
+
+.admin { background: var(--kalk); }
+.admin-kopf {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1rem var(--rand);
+  border-bottom: 1px solid var(--linie);
+  background: var(--schwarz);
+  color: var(--kalk);
+}
+.admin-marke {
+  font-family: var(--font-titel);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -.02em;
+  color: var(--kalk);
+  text-decoration: none;
+}
+.admin-logout { margin: 0 0 0 auto; padding: .5rem .9rem; }
+.admin-inhalt { padding: 2.5rem var(--rand) 5rem; }
+
+/* Login */
+.admin-login { max-width: 28rem; margin: 4rem auto; }
+.login-form { display: grid; gap: .5rem; }
+.login-form .feld { margin-bottom: .8rem; }
+.admin-fehler { font-family: var(--font-mono); font-size: .75rem; color: var(--terra); min-height: 1.2em; margin-top: .5rem; }
+
+/* Kennzahlen */
+.admin-zahlen {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--linie);
+  border-left: 1px solid var(--linie);
+  margin-bottom: 2rem;
+}
+@media (min-width: 992px) { .admin-zahlen { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.admin-zahl {
+  border-right: 1px solid var(--linie);
+  border-bottom: 1px solid var(--linie);
+  padding: 1.2rem 1.5rem;
+  display: grid;
+  gap: .4rem;
+}
+.admin-zahl .zahl-wert { font-size: clamp(2rem, 4vw, 3.4rem); }
+.admin-zahl-akzent { background: var(--terra); color: var(--kalk); }
+
+/* Filter */
+.admin-filter { display: flex; flex-wrap: wrap; margin-bottom: 1.2rem; }
+.admin-filter .wahl { background: transparent; }
+.admin-filter .wahl.is-active { background: var(--schwarz); color: var(--kalk); }
+
+/* Tabelle */
+.admin-tabelle { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.admin-tabelle th {
+  font-family: var(--font-mono);
+  font-size: .7rem;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  font-weight: 400;
+  text-align: left;
+  padding: .6rem .6rem;
+  border-bottom: 1px solid var(--linie);
+  white-space: nowrap;
+}
+.admin-tabelle td { padding: .9rem .6rem; border-bottom: 1px solid rgba(13, 13, 12, .2); vertical-align: top; }
+.admin-tabelle tbody tr { cursor: pointer; transition: background .2s; }
+.admin-tabelle tbody tr:hover { background: var(--kalk-2); }
+.admin-tabelle .gast-name { font-weight: 600; }
+.admin-tabelle .gast-kontakt, .admin-tabelle .klein { font-family: var(--font-mono); font-size: .72rem; color: var(--grau); }
+
+.status-chip {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: .68rem;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  padding: .2rem .5rem;
+  border: 1px solid var(--schwarz);
+  white-space: nowrap;
+}
+.status-neu { background: var(--terra); border-color: var(--terra); color: var(--kalk); }
+.status-bestätigt { background: var(--schwarz); color: var(--kalk); }
+.status-abgelehnt, .status-storniert { color: var(--grau); border-color: var(--grau); text-decoration: line-through; }
+
+/* Detail */
+.admin-detail { border: 1px solid var(--schwarz); background: var(--kalk); }
+.admin-detail .modal-header { border-bottom: 1px solid var(--linie); }
+.admin-detail .modal-footer { border-top: 1px solid var(--linie); gap: .5rem; }
+.admin-detail .modal-title { font-family: var(--font-titel); font-weight: 800; text-transform: uppercase; font-size: 1.4rem; }
+.admin-detail .knopf { margin: 0; }
+.admin-detail .feld { border-width: 1px; padding: .5rem .6rem; }
+.detail-daten { display: grid; grid-template-columns: max-content 1fr; gap: .4rem 1.2rem; margin-bottom: 1.5rem; }
+.detail-daten dt { font-family: var(--font-mono); font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--grau); font-weight: 400; padding-top: .15rem; }
+.detail-daten dd { margin: 0; overflow-wrap: anywhere; }
+.knopf-gefahr { margin-right: auto !important; }
+.knopf-gefahr:hover { color: var(--kalk); }

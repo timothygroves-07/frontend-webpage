@@ -446,6 +446,10 @@ a { text-underline-offset: .2em; text-decoration-thickness: 1px; }
 .was-validated .feld:invalid { border-color: var(--terra); background: rgba(194, 71, 29, .06); }
 .was-validated .feld:valid { border-color: var(--schwarz); }
 .buchung .invalid-feedback { font-family: var(--font-mono); font-size: .7rem; color: var(--terra); }
+.belegt { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: -.4rem 0 1.4rem; }
+.belegt .label { color: var(--grau); margin-right: .3rem; }
+.belegt-liste { display: inline-flex; flex-wrap: wrap; gap: .4rem; font-family: var(--font-mono); font-size: .75rem; }
+.belegt-chip { border: 1px solid var(--schwarz); padding: .15rem .5rem; text-decoration: line-through; text-decoration-color: var(--terra); }
 .wahl-zeile { display: flex; flex-wrap: wrap; }
 .wahl {
   border: 1px solid var(--schwarz);

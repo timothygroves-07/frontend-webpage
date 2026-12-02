@@ -13,6 +13,9 @@ Frontend-Projekt aus Modul 293: eine statische Website zur Vermietung einer (fik
 - `docs/wireframe.drawio`: Wireframe (draw.io, noch aus der ersten Version)
 - `docs/validierung-und-tests.md`: W3C- und PageSpeed-Resultate mit Analyse
 - `docs/http-protokoll.md`: HTTP-Übungen und Repetitionsfragen
+- `admin.html`, `admin.js`, `admin.css`: Verwaltung der Buchungen
+- `config.js`: Supabase-URL und anon Key
+- `supabase/`: Datenbank-Schema und Einrichtungsanleitung
 
 ## Technik
 
@@ -25,11 +28,12 @@ Frontend-Projekt aus Modul 293: eine statische Website zur Vermietung einer (fik
 | Feature | API |
 |---|---|
 | „Gerade in Val d'Orcia“: Ortszeit, Temperatur, Himmel, Wind und Countdown bis Sonnenuntergang an der Villa, lädt beim Scrollen und aktualisiert sich selbst | Open-Meteo |
-| Buchungsformular mit Validierung, Saisonpreisen und POST an Webhook | webhook.site |
+| Buchungsformular mit Validierung, Saisonpreisen, Anzeige belegter Zeiträume | Supabase (Postgres) |
+| Verwaltung `admin.html`: Login, Kennzahlen, Filter, Status, Notiz, Löschen | Supabase Auth |
 
 > Die ursprünglichen Auftrags-Features (Katze, Bitcoin, Wetter Zürich mit Chart, Ladestationen Winterthur, Leaflet-Karte) wurden am 02.12.2026 auf Wunsch entfernt und durch die Live-Sektion ersetzt. Der Code ist in der Git-Historie (Commit `98e6496`).
 
-> Achtung: Die Webhook-URL steht öffentlich im Code. Wer sie kennt, kann die eingegangenen Anfragen auf webhook.site ansehen. Darum nur Testdaten eingeben. Free-URLs laufen nach 7 Tagen ab.
+> Backend: siehe `supabase/README.md`. Der anon Key in `config.js` ist öffentlich und darf das sein: Besucher können nur Anfragen anlegen, lesen kann nur der eingeloggte Admin (Row Level Security).
 
 ## Animationen
 
@@ -50,6 +54,5 @@ Die Seite läuft über GitHub Pages (Branch `main`, Root). Jeder Push auf `main`
 
 ## Noch offen
 
-- Neue webhook.site-URL einsetzen (alte seit 26.11.2026 abgelaufen)
 - Erkenntnisse aus PageSpeed umsetzen (siehe `docs/validierung-und-tests.md`)
 - Wireframe an das neue Design anpassen

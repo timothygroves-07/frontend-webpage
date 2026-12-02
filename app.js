@@ -157,8 +157,37 @@ $(function () {
   // =========================================================
   const MIN_NAECHTE = 3;
   const REINIGUNG = 450;
-  // Endpoint von webhook.site (CORS-Header aktiviert). Leer = nichts senden, nur Konsole.
-  const WEBHOOK_URL = 'https://webhook.site/1ccb6196-80fd-4fcd-a8b6-7711bb7755d7';
+  // Backend: Supabase (Postgres-Datenbank). Zugangsdaten stehen in config.js.
+  const cfg = window.VILLA_CONFIG || {};
+  const db = (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY && window.supabase)
+    ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY)
+    : null;
+
+  // Bestätigte Buchungen (nur Daten, keine Namen) für die Verfügbarkeit
+  let belegt = [];
+  function ladeBelegung() {
+    if (!db) return;
+    db.rpc('belegte_zeitraeume').then(function (res) {
+      if (res.error) return;
+      belegt = res.data || [];
+      const $liste = $('#belegt-liste').empty();
+      if (!belegt.length) {
+        $liste.text('Alles frei. Noch.');
+        return;
+      }
+      $.each(belegt, function (_, b) {
+        $('<span>', { class: 'belegt-chip', text: kurzDatum(b.anreise) + '–' + kurzDatum(b.abreise) }).appendTo($liste);
+      });
+    });
+  }
+  function kurzDatum(iso) {
+    const t = iso.split('-');
+    return t[2] + '.' + t[1] + '.';
+  }
+  // Überschneidet sich der gewählte Zeitraum mit einer bestätigten Buchung?
+  function istBelegt(von, bis) {
+    return belegt.some(function (b) { return von < b.abreise && bis > b.anreise; });
+  }
 
   // Saisonpreis für eine Nacht, abhängig vom Monat (0 = Januar)
   function tarif(monat) {
@@ -204,8 +233,11 @@ $(function () {
 
     const r = (von && bis) ? berechne(von, bis) : { naechte: 0, miete: 0 };
 
-    // Eigene Regel: mindestens 3 Nächte
-    $abreise[0].setCustomValidity(von && bis && r.naechte < MIN_NAECHTE ? 'mindestens 3 Nächte' : '');
+    // Eigene Regeln: mindestens 3 Nächte, und nicht schon belegt
+    const zuKurz = von && bis && r.naechte < MIN_NAECHTE;
+    const besetzt = von && bis && !zuKurz && istBelegt(von, bis);
+    $abreise[0].setCustomValidity(zuKurz ? 'mindestens 3 Nächte' : (besetzt ? 'belegt' : ''));
+    $('#abreise-fehler').text(besetzt ? 'In diesem Zeitraum ist die Villa schon belegt.' : 'Mindestens 3 Nächte nach der Anreise.');
 
     if (r.naechte >= MIN_NAECHTE) {
       $('#sum-naechte').text(r.naechte);
@@ -252,20 +284,40 @@ $(function () {
       $button.prop('disabled', false);
     }
 
-    if (!WEBHOOK_URL) {
-      console.log('Buchungsanfrage (nicht gesendet):', daten);
-      fertig();
+    if (!db) {
+      console.log('Buchungsanfrage (kein Backend konfiguriert, nicht gesendet):', daten);
+      zeigeToast('Backend noch nicht eingerichtet. Siehe config.js.');
+      $button.prop('disabled', false);
       return;
     }
 
-    // POST an den Webhook (Aufgabe "Formular an Backend anbinden")
-    $.post(WEBHOOK_URL, daten)
-      .done(fertig)
-      .fail(function () {
-        zeigeToast('Senden hat nicht geklappt. Bitte nochmal versuchen.');
+    // In die Datenbank schreiben (POST an die Supabase-REST-API).
+    // Die Datenbank prüft alle Werte selbst noch einmal (siehe schema.sql).
+    db.from('buchungen').insert({
+      anreise: daten.anreise,
+      abreise: daten.abreise,
+      gaeste: parseInt(daten.gaeste, 10),
+      anlass: daten.anlass || null,
+      vorname: daten.vorname,
+      nachname: daten.nachname,
+      email: daten.email,
+      telefon: daten.handy,
+      kontaktart: daten.kontaktart,
+      nachricht: daten.nachricht || null,
+      naechte: daten.naechte,
+      total_chf: daten.total_chf
+    }).then(function (res) {
+      if (res.error) {
+        console.error('Supabase:', res.error.message);
+        zeigeToast('Senden hat nicht geklappt. Bitte Angaben prüfen und nochmal versuchen.');
         $button.prop('disabled', false);
-      });
+        return;
+      }
+      fertig();
+    });
   });
+
+  ladeBelegung();
 
   // =========================================================
   // Animationen und Scrolleffekte (GSAP + ScrollTrigger)

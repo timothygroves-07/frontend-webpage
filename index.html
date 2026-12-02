@@ -258,6 +258,7 @@
 
               <fieldset class="gruppe">
                 <legend class="label">01 · Zeitraum</legend>
+                <p class="belegt"><span class="label">Bereits belegt</span> <span id="belegt-liste" class="belegt-liste">–</span></p>
                 <div class="row g-4">
                   <div class="col-sm-6">
                     <label for="anreise" class="form-label label">Anreise</label>
@@ -267,7 +268,7 @@
                   <div class="col-sm-6">
                     <label for="abreise" class="form-label label">Abreise</label>
                     <input id="abreise" name="abreise" type="date" class="form-control feld" required>
-                    <div class="invalid-feedback">Mindestens 3 Nächte nach der Anreise.</div>
+                    <div class="invalid-feedback" id="abreise-fehler">Mindestens 3 Nächte nach der Anreise.</div>
                   </div>
                   <div class="col-sm-6">
                     <label for="gaeste" class="form-label label">Gäste</label>
@@ -380,6 +381,7 @@
     <div class="fuss-zeile">
       <span class="label">© 2026 Villa Calce · Schulprojekt Modul 293 · fiktives Objekt</span>
       <span class="label">Podere 9, 53026 Val d'Orcia (SI)</span>
+      <a href="admin.html" class="label">Verwaltung</a>
       <a href="#top" class="label">Nach oben <i class="bi bi-arrow-up" aria-hidden="true"></i></a>
     </div>
     <p class="label fuss-credits">
@@ -412,6 +414,9 @@
   <!-- GSAP 3 mit ScrollTrigger (Animationen und Scrolleffekte) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <!-- Supabase (Backend: Datenbank für Buchungen) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="config.js"></script>
   <!-- Eigenes Script -->
   <script src="app.js"></script>
 </body>
