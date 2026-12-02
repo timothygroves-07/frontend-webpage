@@ -1,6 +1,6 @@
 // =========================================================
 // Villa Calce · app.js
-// Interaktivität (jQuery), API-Features aus dem Auftrag,
+// Interaktivität (jQuery), Live-Daten von der Villa,
 // Animationen und Scrolleffekte (GSAP + ScrollTrigger)
 // =========================================================
 
@@ -24,498 +24,105 @@ $(function () {
   const VILLA_LAT = 43.0590;
   const VILLA_LON = 11.6370;
 
-  // Abstand zwischen zwei Koordinaten in km (Haversine-Formel)
-  function distanzKm(lat1, lon1, lat2, lon2) {
-    const R = 6371;
-    const rad = Math.PI / 180;
-    const dLat = (lat2 - lat1) * rad;
-    const dLon = (lon2 - lon1) * rad;
-    const a = Math.sin(dLat / 2) ** 2 +
-              Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLon / 2) ** 2;
-    return 2 * R * Math.asin(Math.sqrt(a));
-  }
-
-  // Eine Zeile "Label · Wert" für Ergebnisboxen
-  function datenZeile(label, wert) {
-    return $('<div>', { class: 'daten-zeile' }).append(
-      $('<span>', { class: 'daten-label', text: label }),
-      $('<span>', { class: 'daten-wert', text: wert })
-    );
-  }
-
-  // =========================================================
-  // a) Zufälliges Katzenbild (The Cat API)
-  // =========================================================
-  const CAT_API_URL = 'https://api.thecatapi.com/v1/images/search';
-
-  function ladeKatze() {
-    const $button = $('#btn-cat');
-    const $result = $('#cat-result');
-
-    $button.prop('disabled', true);
-    $result.removeClass('has-image').text('Lädt …');
-
-    // Antwort ist ein Array mit einem Objekt: [{ url: "..." }]
-    $.getJSON(CAT_API_URL)
-      .done(function (data) {
-        const $bild = $('<img>', { src: data[0].url, alt: 'Zufällige Katze von The Cat API', class: 'cat-img' });
-        $result.empty().addClass('has-image').append($bild);
-      })
-      .fail(function () {
-        $result.text('Keine Katze gefunden. Nochmal versuchen.');
-      })
-      .always(function () {
-        $button.prop('disabled', false).html('Neue Katze <i class="bi bi-arrow-right" aria-hidden="true"></i>');
-      });
-  }
-  $('#btn-cat').on('click', ladeKatze);
-
-  // =========================================================
-  // b) Bitcoin-Kurs in USD und CHF (CoinGecko)
-  // =========================================================
-  const BTC_API_URL = 'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd,chf';
-
   // 64522 -> 64'522
   function formatiereZahl(zahl) {
     return new Intl.NumberFormat('de-CH', { maximumFractionDigits: 0 }).format(zahl);
   }
 
-  function ladeBitcoinKurs() {
-    const $button = $('#btn-btc');
-    const $result = $('#btc-result');
-
-    $button.prop('disabled', true);
-    $result.removeClass('has-data').text('Lädt …');
-
-    // Antwort: { "bitcoin": { "usd": 64522, "chf": 54312 } }
-    $.getJSON(BTC_API_URL)
-      .done(function (data) {
-        const usd = data.bitcoin.usd;
-        const chf = data.bitcoin.chf;
-        const naechte = (chf / 1450).toFixed(1);
-        const zeit = new Date().toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' });
-
-        $result.empty().addClass('has-data').append(
-          datenZeile('USD', formatiereZahl(usd)),
-          datenZeile('CHF', formatiereZahl(chf)),
-          $('<div>', { class: 'daten-fuss', text: '1 BTC = ' + naechte + ' Nächte Nebensaison · Stand ' + zeit + ' Uhr' })
-        );
-      })
-      .fail(function () {
-        $result.text('Kurs gerade nicht abrufbar.');
-      })
-      .always(function () {
-        $button.prop('disabled', false).html('Kurs aktualisieren <i class="bi bi-arrow-right" aria-hidden="true"></i>');
-      });
-  }
-  $('#btn-btc').on('click', ladeBitcoinKurs);
-
   // =========================================================
-  // c) Aktuelles Wetter für Zürich (Open-Meteo)
+  // Jetzt in Val d'Orcia: Live-Wetter und Sonnenuntergang (Open-Meteo)
   // =========================================================
-  const LAT = 47.3769;   // Zürich
-  const LON = 8.5417;
-  const ORT = 'Zürich, CH';
-
-  // Die Konstanten werden als Parameter an die API-URL angehängt
-  const WETTER_API_URL = 'https://api.open-meteo.com/v1/forecast?' + $.param({
-    latitude: LAT,
-    longitude: LON,
-    daily: 'temperature_2m_max,temperature_2m_min,precipitation_sum',
-    forecast_days: 1,
-    timezone: 'Europe/Zurich'
-  });
-
-  function wetterTipp(tmax, regen) {
-    if (regen >= 1) return 'Regen in Zürich. Gutes Timing für die Abreise.';
-    if (tmax < 10) return 'Kalt in Zürich. In der Toskana ist es wärmer.';
-    return 'Schön in Zürich. Fahr trotzdem.';
-  }
-
-  function ladeWetter() {
-    const $button = $('#btn-weather');
-    const $result = $('#weather-result');
-
-    $button.prop('disabled', true);
-    $result.removeClass('has-data').text('Lädt …');
-
-    // Werte stecken in Arrays, ein Eintrag pro Tag: data.daily.temperature_2m_max[0]
-    $.getJSON(WETTER_API_URL)
-      .done(function (data) {
-        const tmax = Math.round(data.daily.temperature_2m_max[0]);
-        const tmin = Math.round(data.daily.temperature_2m_min[0]);
-        const regen = data.daily.precipitation_sum[0];
-
-        $result.empty().addClass('has-data').append(
-          datenZeile('Ort', ORT),
-          datenZeile('Heute', tmax + '° / ' + tmin + '°'),
-          datenZeile('Regen', regen.toFixed(1) + ' mm'),
-          $('<div>', { class: 'daten-tipp', text: wetterTipp(tmax, regen) })
-        );
-      })
-      .fail(function () {
-        $result.text('Wetter gerade nicht abrufbar.');
-      })
-      .always(function () {
-        $button.prop('disabled', false).html('Wetter aktualisieren <i class="bi bi-arrow-right" aria-hidden="true"></i>');
-      });
-  }
-  $('#btn-weather').on('click', ladeWetter);
-
-  // =========================================================
-  // c+) Wetterverlauf 5 Tage mit HighCharts
-  //     Zürich (Temperatur + Niederschlag) gegen die Villa (Temperatur)
-  // =========================================================
-  const VERLAUF_ZH_URL = 'https://api.open-meteo.com/v1/forecast?' + $.param({
-    latitude: LAT,
-    longitude: LON,
-    hourly: 'temperature_2m,precipitation',
-    forecast_days: 5,
-    // ICON-CH1 rechnet nur rund 33 Stunden voraus, ICON-CH2 deckt alle 5 Tage ab
-    models: 'meteoswiss_icon_ch2',
-    timezone: 'Europe/Zurich'
-  });
-  const VERLAUF_VILLA_URL = 'https://api.open-meteo.com/v1/forecast?' + $.param({
+  const JETZT_API_URL = 'https://api.open-meteo.com/v1/forecast?' + $.param({
     latitude: VILLA_LAT,
     longitude: VILLA_LON,
-    hourly: 'temperature_2m',
-    forecast_days: 5,
+    current: 'temperature_2m,weather_code,wind_speed_10m',
+    daily: 'sunset',
+    forecast_days: 2,
     timezone: 'Europe/Rome'
   });
 
-  Highcharts.setOptions({
-    lang: {
-      weekdays: ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'],
-      shortWeekdays: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'],
-      months: ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'],
-      decimalPoint: '.',
-      thousandsSep: "'"
-    }
-  });
-
-  // "2026-11-18T13:00" in Millisekunden. Die Zeiten sind schon Ortszeit,
-  // darum als UTC behandeln (sonst verschiebt sich alles).
-  function zeitpunkt(t) { return Date.parse(t + ':00Z'); }
-
-  function ladeWetterVerlauf() {
-    const $button = $('#btn-weather-chart');
-    const $chart = $('#weather-chart');
-    $button.prop('disabled', true);
-
-    // Zwei Anfragen gleichzeitig, weiter wenn beide fertig sind
-    $.when($.getJSON(VERLAUF_ZH_URL), $.getJSON(VERLAUF_VILLA_URL))
-      .done(function (zh, villa) {
-        const z = zh[0].hourly;
-        const v = villa[0].hourly;
-        const tempZh = z.time.map(function (t, i) { return [zeitpunkt(t), z.temperature_2m[i]]; });
-        const regenZh = z.time.map(function (t, i) { return [zeitpunkt(t), z.precipitation[i]]; });
-        const tempVilla = v.time.map(function (t, i) { return [zeitpunkt(t), v.temperature_2m[i]]; });
-
-        $chart.addClass('chart-live').empty();
-
-        Highcharts.chart('weather-chart', {
-          chart: { backgroundColor: 'transparent', style: { fontFamily: 'JetBrains Mono, monospace' } },
-          title: { text: null },
-          credits: { enabled: false },
-          time: { useUTC: true },
-          xAxis: {
-            type: 'datetime',
-            tickInterval: 24 * 3600 * 1000,
-            labels: { format: '{value:%a %e.}', style: { color: '#ecebe6' } },
-            lineColor: '#ecebe6',
-            tickColor: '#ecebe6',
-            gridLineWidth: 1,
-            gridLineColor: 'rgba(236,235,230,.15)'
-          },
-          yAxis: [
-            { title: { text: '°C', style: { color: '#ecebe6' } }, labels: { format: '{value}°', style: { color: '#ecebe6' } }, gridLineColor: 'rgba(236,235,230,.15)' },
-            { title: { text: 'mm', style: { color: '#ecebe6' } }, opposite: true, min: 0, labels: { style: { color: '#ecebe6' } }, gridLineWidth: 0 }
-          ],
-          tooltip: { shared: true, xDateFormat: '%A, %e. %B, %H:%M Uhr', backgroundColor: '#0d0d0c', borderColor: '#ecebe6', style: { color: '#ecebe6' } },
-          legend: { itemStyle: { color: '#ecebe6', fontWeight: 'normal' }, itemHoverStyle: { color: '#c2471d' } },
-          series: [
-            { name: 'Niederschlag Zürich', type: 'column', yAxis: 1, data: regenZh, color: 'rgba(236,235,230,.35)', borderWidth: 0, pointPadding: 0, groupPadding: 0, tooltip: { valueSuffix: ' mm' } },
-            { name: 'Temperatur Zürich', type: 'line', data: tempZh, color: '#ecebe6', lineWidth: 1.5, marker: { enabled: false }, tooltip: { valueSuffix: ' °C' } },
-            { name: 'Temperatur Villa', type: 'line', data: tempVilla, color: '#c2471d', lineWidth: 2.5, marker: { enabled: false }, tooltip: { valueSuffix: ' °C' } }
-          ]
-        });
-      })
-      .fail(function () {
-        $chart.text('Prognose gerade nicht abrufbar.');
-      })
-      .always(function () {
-        $button.prop('disabled', false).html('Verlauf aktualisieren <i class="bi bi-arrow-right" aria-hidden="true"></i>');
-      });
-  }
-  $('#btn-weather-chart').on('click', ladeWetterVerlauf);
-
-  // =========================================================
-  // d) Die 5 nächstgelegenen Ladestationen (BFE / opendata.swiss)
-  // =========================================================
-  const LADE_API_URL = 'https://data.geo.admin.ch/ch.bfe.ladestellen-elektromobilitaet/data/ch.bfe.ladestellen-elektromobilitaet.json';
-  const WINT_LAT = 47.4988; // Winterthur (hardcoded)
-  const WINT_LON = 8.7237;
-  const ANZAHL = 5;
-
-  // Die Datei ist gross (rund 18'000 Ladepunkte). Nur einmal laden und merken.
-  let ladestationen = null;
-
-  // Rohdaten in eine einfache Liste umwandeln: ein Eintrag pro Standort
-  function bereiteStationenAuf(data) {
-    const standorte = {};
-
-    // Aufbau: data.EVSEData = [ Betreiber ], jeder Betreiber hat EVSEDataRecord = [ Ladepunkt ]
-    $.each(data.EVSEData, function (_, betreiber) {
-      $.each(betreiber.EVSEDataRecord, function (_, punkt) {
-        // Koordinaten stehen als Text "47.43958 9.006634" drin
-        const teile = (punkt.GeoCoordinates && punkt.GeoCoordinates.Google || '').split(' ');
-        const lat = parseFloat(teile[0]);
-        const lon = parseFloat(teile[1]);
-        if (isNaN(lat) || isNaN(lon)) return;
-
-        // Mehrere Ladepunkte am gleichen Ort zusammenfassen
-        const schluessel = lat.toFixed(5) + ',' + lon.toFixed(5);
-        const leistung = Math.max(0, ...(punkt.ChargingFacilities || []).map(function (f) { return f.power || 0; }));
-
-        if (standorte[schluessel]) {
-          standorte[schluessel].anzahl += 1;
-          standorte[schluessel].leistung = Math.max(standorte[schluessel].leistung, leistung);
-          return;
-        }
-
-        // Achtung, die Daten sind nicht einheitlich: meistens eine Liste,
-        // manchmal ein einzelnes Objekt, manchmal null
-        const namen = $.isArray(punkt.ChargingStationNames)
-          ? punkt.ChargingStationNames
-          : (punkt.ChargingStationNames ? [punkt.ChargingStationNames] : []);
-        const nameDe = namen.find(function (n) { return n.lang === 'de'; }) || namen[0];
-        const adr = punkt.Address || {};
-
-        standorte[schluessel] = {
-          name: nameDe ? nameDe.value : 'Ladestation',
-          strasse: [adr.Street, adr.HouseNum].filter(Boolean).join(' '),
-          plz: adr.PostalCode || '',
-          ort: adr.City || '',
-          betreiber: betreiber.OperatorName,
-          lat: lat,
-          lon: lon,
-          leistung: leistung,
-          anzahl: 1
-        };
-      });
-    });
-
-    return Object.values(standorte);
+  // WMO-Wettercodes in kurze Worte übersetzen
+  function himmel(code) {
+    if (code === 0) return 'klar';
+    if (code <= 2) return 'leicht bewölkt';
+    if (code === 3) return 'bedeckt';
+    if (code <= 48) return 'Nebel';
+    if (code <= 67) return 'Regen';
+    if (code <= 77) return 'Schnee';
+    if (code <= 82) return 'Schauer';
+    return 'Gewitter';
   }
 
-  // Liste rendern, jeder Eintrag merkt sich seine Koordinaten (für die Karte)
-  function zeigeStationen(stationen, mitDistanz) {
-    const $liste = $('#charger-result').empty().addClass('has-data');
-
-    $.each(stationen, function (_, s) {
-      const adresse = [s.strasse, (s.plz + ' ' + s.ort).trim()].filter(Boolean).join(', ');
-      const meta = [
-        s.leistung ? s.leistung + ' kW' : null,
-        s.anzahl > 1 ? s.anzahl + ' Ladepunkte' : '1 Ladepunkt',
-        s.betreiber
-      ].filter(Boolean).join(' · ');
-
-      $('<li>', { 'data-lat': s.lat, 'data-lon': s.lon }).append(
-        $('<div>', { class: 'lade-kopf' }).append(
-          $('<span>', { class: 'lade-name', text: s.name }),
-          mitDistanz ? $('<span>', { class: 'lade-km', text: s.distanz.toFixed(1) + ' km' }) : null
-        ),
-        $('<div>', { class: 'lade-adr', text: adresse }),
-        $('<div>', { class: 'lade-meta', text: meta })
-      ).appendTo($liste);
-    });
+  // Uhrzeit in der Toskana, unabhängig davon, wo der Besucher ist
+  function ortszeit() {
+    return new Date().toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Rome' });
   }
 
-  // Daten holen (oder aus dem Speicher nehmen) und dann "weiter" ausführen
-  function mitStationen(weiter) {
-    if (ladestationen) { weiter(); return; }
-    $('#charger-result').removeClass('has-data').html('<li>Lade Daten vom Bund … (ca. 1 MB)</li>');
+  // "2026-12-02T16:41" (Ortszeit Rom) in echte Millisekunden umrechnen
+  let utcOffsetSek = 0;
+  function alsZeitpunkt(lokal) {
+    return Date.parse(lokal + ':00Z') - utcOffsetSek * 1000;
+  }
 
-    $.getJSON(LADE_API_URL)
+  let sonnenuntergaenge = [];
+
+  // Countdown bis zum nächsten Sonnenuntergang, jede Minute neu
+  function aktualisiereUhr() {
+    $('#jetzt-zeit').text(ortszeit());
+    if (!sonnenuntergaenge.length) return;
+
+    const jetzt = Date.now();
+    const naechster = sonnenuntergaenge.find(function (s) { return alsZeitpunkt(s) > jetzt; });
+    if (!naechster) return;
+
+    const minuten = Math.round((alsZeitpunkt(naechster) - jetzt) / 60000);
+    const h = Math.floor(minuten / 60);
+    const m = minuten % 60;
+    const heute = naechster.slice(0, 10) === sonnenuntergaenge[0].slice(0, 10);
+
+    $('#jetzt-sunset').text(naechster.slice(11, 16));
+    $('#jetzt-countdown').text((heute ? 'heute' : 'morgen') + ' · noch ' + (h ? h + ' h ' : '') + m + ' min');
+    return { h: h, m: m, heute: heute };
+  }
+
+  function ladeJetzt() {
+    $.getJSON(JETZT_API_URL)
       .done(function (data) {
-        ladestationen = bereiteStationenAuf(data);
-        weiter();
-      })
-      .fail(function () {
-        $('#charger-result').removeClass('has-data').html('<li>Daten gerade nicht abrufbar.</li>');
-      })
-      .always(function () {
-        $('#btn-charger, #btn-charger-plz').prop('disabled', false);
-      });
-  }
+        const c = data.current;
+        utcOffsetSek = data.utc_offset_seconds;
+        sonnenuntergaenge = data.daily.sunset;
 
-  // Standard: die 5 nächsten Stationen zu Winterthur
-  function sucheBeiWinterthur() {
-    $('#btn-charger').prop('disabled', true);
-    mitStationen(function () {
-      const naechste = ladestationen
-        .map(function (s) { return $.extend({}, s, { distanz: distanzKm(WINT_LAT, WINT_LON, s.lat, s.lon) }); })
-        .sort(function (a, b) { return a.distanz - b.distanz; })
-        .slice(0, ANZAHL);
+        $('#jetzt-temp').text(Math.round(c.temperature_2m));
+        $('#jetzt-wind').text(Math.round(c.wind_speed_10m));
+        $('#jetzt-himmel').text(himmel(c.weather_code));
+        $('#jetzt-stand').text(ortszeit() + ' Uhr');
 
-      $('#charger-info').text('Die ' + ANZAHL + ' nächsten ab Winterthur Zentrum · Klick zeigt Karte');
-      zeigeStationen(naechste, true);
-      $('#btn-charger').prop('disabled', false);
-    });
-  }
-
-  // Für die Schnellen: Suche nach PLZ, Resultate am gleichen Ort im DOM
-  function sucheNachPlz(event) {
-    event.preventDefault();
-    const $feld = $('#charger-plz');
-    const plz = $feld.val().trim();
-
-    // Never trust user input: nur genau 4 Ziffern zulassen
-    if (!/^[0-9]{4}$/.test(plz)) {
-      $feld.addClass('is-invalid');
-      $('#charger-info').text('Bitte eine Schweizer PLZ mit 4 Ziffern.');
-      return;
-    }
-    $feld.removeClass('is-invalid');
-    $('#btn-charger-plz').prop('disabled', true);
-
-    mitStationen(function () {
-      const treffer = ladestationen.filter(function (s) { return s.plz === plz; });
-
-      if (treffer.length === 0) {
-        $('#charger-info').text('Keine Ladestation mit PLZ ' + plz + '.');
-        $('#charger-result').removeClass('has-data').html('<li>Nichts gefunden.</li>');
-      } else {
-        const beste = treffer.sort(function (a, b) { return b.leistung - a.leistung; }).slice(0, ANZAHL);
-        $('#charger-info').text(treffer.length === 1
-          ? '1 Standort mit PLZ ' + plz
-          : treffer.length + ' Standorte mit PLZ ' + plz + ', die ' + beste.length + ' stärksten');
-        zeigeStationen(beste, false);
-      }
-      $('#btn-charger-plz').prop('disabled', false);
-    });
-  }
-
-  $('#btn-charger').on('click', sucheBeiWinterthur);
-  $('#charger-plz-form').on('submit', sucheNachPlz);
-  $('#charger-plz').on('input', function () { $(this).removeClass('is-invalid'); });
-
-  // =========================================================
-  // e) Kartenausschnitt mit Leaflet
-  // =========================================================
-  const SUCH_API_URL = 'https://api3.geo.admin.ch/rest/services/api/SearchServer';
-
-  let karte = null;
-  let marker = null;
-  let linie = null;
-
-  function pin(farbe) {
-    return L.divIcon({
-      className: '',
-      html: '<div class="karte-pin" style="background:' + farbe + '"></div>',
-      iconSize: [16, 16],
-      iconAnchor: [8, 8],
-      popupAnchor: [0, -10]
-    });
-  }
-
-  // Karte einmalig erstellen und auf die Villa zentrieren
-  function erstelleKarte() {
-    if (karte) return karte;
-    $('#map').addClass('map-live').empty();
-
-    karte = L.map('map', { scrollWheelZoom: false }).setView([VILLA_LAT, VILLA_LON], 12);
-
-    // Kacheln von OpenStreetMap (swisstopo deckt die Toskana nicht ab).
-    // Per CSS-Filter grau gemacht, damit sie zum Design passen.
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      className: 'karte-kacheln',
-      attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
-    }).addTo(karte);
-
-    L.marker([VILLA_LAT, VILLA_LON], { icon: pin('#c2471d') })
-      .addTo(karte)
-      .bindPopup('VILLA CALCE<br>Val d\'Orcia')
-      .openPopup();
-
-    return karte;
-  }
-
-  // Marker setzen, optional mit Linie zur Villa
-  function zeigeAufKarte(lat, lon, titel, mitLinie) {
-    erstelleKarte();
-    if (marker) karte.removeLayer(marker);
-    if (linie) { karte.removeLayer(linie); linie = null; }
-
-    marker = L.marker([lat, lon], { icon: pin('#0d0d0c') })
-      .addTo(karte)
-      .bindPopup($('<div>').text(titel).html())   // Text sicher escapen
-      .openPopup();
-
-    if (mitLinie) {
-      linie = L.polyline([[lat, lon], [VILLA_LAT, VILLA_LON]], { color: '#c2471d', weight: 2, dashArray: '6 6' }).addTo(karte);
-      karte.fitBounds(linie.getBounds(), { padding: [30, 30] });
-    } else {
-      karte.setView([lat, lon], 16);
-    }
-  }
-
-  $('#btn-map').on('click', function () {
-    erstelleKarte();
-    if (marker) { karte.removeLayer(marker); marker = null; }
-    if (linie) { karte.removeLayer(linie); linie = null; }
-    karte.setView([VILLA_LAT, VILLA_LON], 12);
-    $('#map-info').text('Villa Calce, Val d\'Orcia');
-    $(this).html('Zurück zur Villa <i class="bi bi-arrow-right" aria-hidden="true"></i>');
-  });
-
-  // Für die Schnellen: Abfahrtsort suchen (Such-API von geo.admin.ch, nur Schweiz)
-  $('#map-search-form').on('submit', function (event) {
-    event.preventDefault();
-    const $feld = $('#map-search');
-    const suchtext = $feld.val().trim();
-
-    if (suchtext.length < 2) {
-      $feld.addClass('is-invalid');
-      $('#map-info').text('Bitte mindestens 2 Zeichen.');
-      return;
-    }
-    $feld.removeClass('is-invalid');
-    $('#btn-map-search').prop('disabled', true);
-    $('#map-info').text('Suche „' + suchtext + '“ …');
-
-    $.getJSON(SUCH_API_URL, { searchText: suchtext, type: 'locations', sr: 4326, limit: 1 })
-      .done(function (data) {
-        if (!data.results || data.results.length === 0) {
-          $('#map-info').text('Kein Ort „' + suchtext + '“ in der Schweiz gefunden.');
-          return;
+        const r = aktualisiereUhr();
+        let satz = Math.round(c.temperature_2m) + ' °C, ' + himmel(c.weather_code) + '.';
+        if (r && r.heute) {
+          satz += ' In ' + (r.h ? r.h + ' h ' : '') + r.m + ' min geht die Sonne hinter Montepulciano unter. Die Terrasse zeigt genau dorthin.';
+        } else {
+          satz += ' Die Sonne ist schon weg. Zeit für die Cantina.';
         }
-        const ort = data.results[0].attrs;
-        const name = ort.label.replace(/<[^>]*>/g, ''); // HTML-Tags aus dem Label entfernen
-        const km = Math.round(distanzKm(ort.lat, ort.lon, VILLA_LAT, VILLA_LON));
-        zeigeAufKarte(ort.lat, ort.lon, name, true);
-        $('#map-info').text(name + ' → Villa Calce · Luftlinie ' + km + ' km');
+        $('#jetzt-satz').text(satz);
       })
       .fail(function () {
-        $('#map-info').text('Suche gerade nicht möglich.');
-      })
-      .always(function () {
-        $('#btn-map-search').prop('disabled', false);
+        $('#jetzt-satz').text('Live-Daten gerade nicht erreichbar. Das Wetter ist vermutlich trotzdem schöner als bei dir.');
       });
-  });
-  $('#map-search').on('input', function () { $(this).removeClass('is-invalid'); });
+  }
 
-  // Advanced: Klick auf eine Ladestation zeigt sie auf der Karte (Event-Delegation)
-  $('#charger-result').on('click', 'li[data-lat]', function () {
-    const $eintrag = $(this);
-    const name = $eintrag.find('.lade-name').text();
-    zeigeAufKarte(parseFloat($eintrag.data('lat')), parseFloat($eintrag.data('lon')), 'Ladestation: ' + name, false);
-    $('#map-info').text('Ladestation: ' + name);
-    $('#charger-result li').removeClass('is-active');
-    $eintrag.addClass('is-active');
-    document.getElementById('map').scrollIntoView({ behavior: 'smooth', block: 'center' });
-  });
+  // Erst laden, wenn der Abschnitt in die Nähe kommt (spart Anfragen)
+  let jetztGeladen = false;
+  const beobachter = new IntersectionObserver(function (eintraege) {
+    if (eintraege[0].isIntersecting && !jetztGeladen) {
+      jetztGeladen = true;
+      ladeJetzt();
+      setInterval(aktualisiereUhr, 30000);   // Uhr und Countdown
+      setInterval(ladeJetzt, 10 * 60000);    // Wetter alle 10 Minuten
+    }
+  }, { rootMargin: '300px' });
+  beobachter.observe(document.getElementById('jetzt'));
+  $('#jetzt-zeit').text(ortszeit());
 
   // =========================================================
   // Räume: Vorschaubild folgt der Maus (nur Desktop)
@@ -742,9 +349,9 @@ $(function () {
     y: 40, opacity: 0, duration: 0.8, ease: 'power3.out', stagger: 0.08,
     scrollTrigger: { trigger: '.raum-liste', start: 'top 80%' }
   });
-  gsap.from('.kachel', {
-    y: 50, opacity: 0, duration: 0.8, ease: 'power3.out', stagger: 0.08,
-    scrollTrigger: { trigger: '.service-raster', start: 'top 80%' }
+  gsap.from('.jetzt-feld', {
+    y: 50, opacity: 0, duration: 0.8, ease: 'power3.out', stagger: 0.1,
+    scrollTrigger: { trigger: '.jetzt-raster', start: 'top 85%' }
   });
   gsap.from('.preis-tabelle tbody tr', {
     x: -40, opacity: 0, duration: 0.7, ease: 'power3.out', stagger: 0.1,

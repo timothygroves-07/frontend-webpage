@@ -15,9 +15,6 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
   <!-- Bootstrap Icons -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <!-- Leaflet 1.9.4 CSS (Karten) -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <!-- Eigene Styles (nach Bootstrap, damit sie Vorrang haben) -->
   <link href="styles.css" rel="stylesheet">
 </head>
@@ -39,7 +36,7 @@
           <li class="nav-item"><a class="nav-link" href="#haus"><span>01</span> Haus</a></li>
           <li class="nav-item"><a class="nav-link" href="#galerie"><span>02</span> Bilder</a></li>
           <li class="nav-item"><a class="nav-link" href="#raeume"><span>03</span> Räume</a></li>
-          <li class="nav-item"><a class="nav-link" href="#service"><span>04</span> Service</a></li>
+          <li class="nav-item"><a class="nav-link" href="#jetzt"><span>04</span> Jetzt</a></li>
           <li class="nav-item"><a class="nav-link" href="#preise"><span>05</span> Preise</a></li>
           <li class="nav-item"><a class="nav-link nav-cta" href="#anfrage">Anfragen <i class="bi bi-arrow-down-right" aria-hidden="true"></i></a></li>
         </ul>
@@ -179,90 +176,41 @@
       <div class="raum-vorschau" aria-hidden="true"><img src="img/villa/wohnen.jpg" alt=""></div>
     </section>
 
-    <!-- 04 Service: die API-Features aus dem Auftrag -->
-    <section id="service" class="sektion sektion-dunkel">
+    <!-- 04 Jetzt: Live-Daten von der Villa (Open-Meteo) -->
+    <section id="jetzt" class="sektion sektion-dunkel">
       <div class="container-fluid raster">
         <div class="row g-0 mb-5">
-          <div class="col-lg-3 spalte-label"><p class="label">04 / Service</p></div>
+          <div class="col-lg-3 spalte-label"><p class="label">04 / Jetzt <span class="status">live</span></p></div>
           <div class="col-lg-9">
-            <h2 class="titel-gross">Bevor du losfährst</h2>
-            <p class="einleitung">Die meisten Gäste kommen aus der Schweiz. Darum hier alles, was man vor 6 Stunden Autobahn wissen will. Und eine Katze.</p>
+            <h2 class="titel-gross">Gerade in Val d'Orcia</h2>
+            <p class="einleitung" id="jetzt-satz">Live-Daten von der Terrasse werden geladen …</p>
           </div>
         </div>
 
-        <div class="service-raster">
-
-          <!-- a) Katzenbild -->
-          <article class="kachel">
-            <header class="kachel-kopf"><span class="label">A · The Cat API</span><span class="status">live</span></header>
-            <h3>Villa-Katze</h3>
-            <p>Es gibt keine. Aber falls du eine vermisst: hier ist eine zufällige.</p>
-            <div id="cat-result" class="ergebnis ergebnis-bild" aria-live="polite">Noch keine Katze</div>
-            <button id="btn-cat" class="knopf" type="button">Katze laden <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
-          </article>
-
-          <!-- b) Bitcoin -->
-          <article class="kachel">
-            <header class="kachel-kopf"><span class="label">B · CoinGecko</span><span class="status">live</span></header>
-            <h3>Bitcoin-Kurs</h3>
-            <p>Wir nehmen keine Bitcoins. Für den Fall, dass du trotzdem nachrechnen willst, wie viele Nächte einer ist.</p>
-            <div id="btc-result" class="ergebnis" aria-live="polite">USD … · CHF …</div>
-            <button id="btn-btc" class="knopf" type="button">Kurs laden <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
-          </article>
-
-          <!-- c) Wetter -->
-          <article class="kachel">
-            <header class="kachel-kopf"><span class="label">C · Open-Meteo</span><span class="status">live</span></header>
-            <h3>Wetter in Zürich</h3>
-            <p>Am Abfahrtsort. Damit du weisst, wovor du wegfährst.</p>
-            <div id="weather-result" class="ergebnis" aria-live="polite">Tmax … · Tmin … · Regen …</div>
-            <button id="btn-weather" class="knopf" type="button">Wetter laden <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
-          </article>
-
-          <!-- c+) Wetterverlauf mit HighCharts -->
-          <article class="kachel kachel-breit">
-            <header class="kachel-kopf"><span class="label">C+ · HighCharts · MeteoSchweiz</span><span class="status">live</span></header>
-            <h3>Zürich gegen Val d'Orcia · 5 Tage</h3>
-            <p>Temperatur und Niederschlag in Zürich, stündlich. Dazu die Temperatur bei der Villa. Die Differenz ist das Argument.</p>
-            <div id="weather-chart" class="ergebnis ergebnis-chart" aria-live="polite">Hier erscheint der Verlauf</div>
-            <button id="btn-weather-chart" class="knopf" type="button">Verlauf laden <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
-          </article>
-
-          <!-- d) Ladestationen -->
-          <article class="kachel kachel-hoch">
-            <header class="kachel-kopf"><span class="label">D · BFE / opendata.swiss</span><span class="status">live</span></header>
-            <h3>Laden vor der Fahrt</h3>
-            <p>Die fünf nächsten Ladestationen ab Winterthur. Oder in deiner PLZ.</p>
-            <form id="charger-plz-form" class="feld-zeile" novalidate>
-              <label for="charger-plz" class="visually-hidden">Postleitzahl</label>
-              <input id="charger-plz" class="form-control feld" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="PLZ, z. B. 8400">
-              <button id="btn-charger-plz" class="knopf knopf-klein" type="submit">Suchen</button>
-            </form>
-            <p id="charger-info" class="label info-zeile">Standard: Winterthur Zentrum</p>
-            <ol id="charger-result" class="ergebnis ergebnis-liste" aria-live="polite">
-              <li>Ladestation …</li>
-              <li>Ladestation …</li>
-              <li>Ladestation …</li>
-            </ol>
-            <button id="btn-charger" class="knopf" type="button">Winterthur suchen <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
-          </article>
-
-          <!-- e) Karte -->
-          <article class="kachel kachel-breit kachel-hoch">
-            <header class="kachel-kopf"><span class="label">E · Leaflet · geo.admin.ch</span><span class="status">live</span></header>
-            <h3>Wo die Villa steht</h3>
-            <p>Gib deinen Abfahrtsort in der Schweiz ein. Die Karte zeigt Strecke und Luftlinie. Ein Klick auf eine Ladestation zeigt sie hier.</p>
-            <form id="map-search-form" class="feld-zeile" novalidate>
-              <label for="map-search" class="visually-hidden">Abfahrtsort suchen</label>
-              <input id="map-search" class="form-control feld" type="text" maxlength="60" placeholder="Abfahrtsort, z. B. Bern">
-              <button id="btn-map-search" class="knopf knopf-klein" type="submit">Suchen</button>
-            </form>
-            <p id="map-info" class="label info-zeile">Villa Calce, Val d'Orcia</p>
-            <div id="map" class="ergebnis ergebnis-karte">Hier erscheint die Karte</div>
-            <button id="btn-map" class="knopf" type="button">Karte zeigen <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
-          </article>
-
+        <div class="jetzt-raster" aria-live="polite">
+          <div class="jetzt-feld">
+            <span class="label">Ortszeit</span>
+            <span class="jetzt-wert" id="jetzt-zeit">--:--</span>
+            <span class="label jetzt-fuss">Europe/Rome</span>
+          </div>
+          <div class="jetzt-feld">
+            <span class="label">Temperatur</span>
+            <span class="jetzt-wert"><span id="jetzt-temp">–</span><small>°C</small></span>
+            <span class="label jetzt-fuss" id="jetzt-himmel">–</span>
+          </div>
+          <div class="jetzt-feld">
+            <span class="label">Wind</span>
+            <span class="jetzt-wert"><span id="jetzt-wind">–</span><small>km/h</small></span>
+            <span class="label jetzt-fuss">auf 10 m Höhe</span>
+          </div>
+          <div class="jetzt-feld jetzt-feld-akzent">
+            <span class="label">Sonnenuntergang</span>
+            <span class="jetzt-wert" id="jetzt-sunset">--:--</span>
+            <span class="label jetzt-fuss" id="jetzt-countdown">–</span>
+          </div>
         </div>
+
+        <p class="label jetzt-quelle">Quelle: Open-Meteo · 43.0590° N, 11.6370° E · aktualisiert <span id="jetzt-stand">–</span></p>
       </div>
     </section>
 
@@ -440,7 +388,7 @@
       <a href="https://unsplash.com/photos/vineyard-rows-on-tuscan-hillside-pnigODapPek" target="_blank" rel="noopener">Reben</a>,
       <a href="https://unsplash.com/photos/an-olive-tree-with-lots-of-green-leaves-hnkdeJJoY-A" target="_blank" rel="noopener">Olive</a>,
       <a href="https://unsplash.com/photos/a-black-and-white-photo-of-a-stone-wall-DzNNhA4ckWA" target="_blank" rel="noopener">Kalk</a>)
-      · Karte © OpenStreetMap
+      · Wetter: Open-Meteo
     </p>
   </footer>
 
@@ -455,11 +403,6 @@
   <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
   <!-- Bootstrap 5.3 JS (inkl. Popper) -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
-  <!-- Leaflet 1.9.4 JS (Karten) -->
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-  <!-- HighCharts 11 (Diagramme) -->
-  <script src="https://cdn.jsdelivr.net/npm/highcharts@11.4.8/highcharts.js"></script>
   <!-- GSAP 3 mit ScrollTrigger (Animationen und Scrolleffekte) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>

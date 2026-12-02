@@ -316,26 +316,43 @@ a { text-underline-offset: .2em; text-decoration-thickness: 1px; }
 .raum-vorschau.aktiv { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 @media (hover: none), (max-width: 991.98px) { .raum-vorschau { display: none; } }
 
-/* ---------- Service-Kacheln (API-Features) ---------- */
-.service-raster {
+/* ---------- Jetzt: Live-Daten von der Villa ---------- */
+.jetzt-raster {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   border-top: 1px solid var(--kalk);
   border-left: 1px solid var(--kalk);
 }
-@media (min-width: 768px) { .service-raster { grid-template-columns: repeat(2, 1fr); } }
-@media (min-width: 1200px) { .service-raster { grid-template-columns: repeat(3, 1fr); } }
-.kachel {
+@media (min-width: 992px) { .jetzt-raster { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.jetzt-feld {
   border-right: 1px solid var(--kalk);
   border-bottom: 1px solid var(--kalk);
   padding: 1.5rem;
+  min-height: 15rem;
   display: flex;
   flex-direction: column;
-  transition: background .3s;
+  justify-content: space-between;
+  gap: 1rem;
+  transition: background .3s, color .3s;
 }
-.kachel:hover { background: #171716; }
-@media (min-width: 768px) { .kachel-breit { grid-column: span 2; } }
-.kachel-kopf { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2.5rem; color: rgba(236, 235, 230, .6); }
+.jetzt-feld .label { color: rgba(236, 235, 230, .6); }
+.jetzt-feld:hover { background: var(--kalk); color: var(--schwarz); }
+.jetzt-feld:hover .label { color: var(--grau); }
+.jetzt-feld-akzent { background: var(--terra); }
+.jetzt-feld-akzent .label { color: rgba(236, 235, 230, .85); }
+.jetzt-wert {
+  font-family: var(--font-titel);
+  font-weight: 800;
+  font-size: clamp(2rem, 9vw, 3.4rem);
+  line-height: .9;
+  letter-spacing: -.04em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+@media (min-width: 992px) { .jetzt-wert { font-size: clamp(2.6rem, 4.2vw, 5rem); } }
+@media (max-width: 575.98px) { .jetzt-feld { padding: 1rem; min-height: 11rem; } }
+.jetzt-wert small { font-size: .35em; margin-left: .2em; letter-spacing: 0; vertical-align: top; }
+.jetzt-quelle { margin-top: 1.2rem; color: rgba(236, 235, 230, .45); }
 .status {
   font-family: var(--font-mono);
   font-size: .65rem;
@@ -345,77 +362,12 @@ a { text-underline-offset: .2em; text-decoration-thickness: 1px; }
   display: inline-flex;
   align-items: center;
   gap: .4rem;
+  margin-left: .6rem;
 }
 .status::before { content: ""; width: 7px; height: 7px; background: var(--terra); animation: blinken 1.2s steps(2) infinite; }
 @keyframes blinken { 50% { opacity: 0; } }
-.kachel h3 {
-  font-family: var(--font-titel);
-  font-weight: 700;
-  text-transform: uppercase;
-  font-size: 1.6rem;
-  letter-spacing: -.02em;
-  margin-bottom: .6rem;
-}
-.kachel > p { font-weight: 300; color: rgba(236, 235, 230, .75); max-width: 34rem; }
-
-.ergebnis {
-  border: 1px dashed rgba(236, 235, 230, .4);
-  min-height: 110px;
-  display: grid;
-  place-items: center;
-  padding: 1rem;
-  margin-top: auto;
-  font-family: var(--font-mono);
-  font-size: .8rem;
-  color: rgba(236, 235, 230, .55);
-  text-align: center;
-}
-.ergebnis.has-data, .ergebnis.has-image {
-  border-style: solid;
-  border-color: var(--kalk);
-  color: var(--kalk);
-  place-items: stretch;
-  text-align: left;
-}
-.ergebnis.has-image { padding: 0; }
-.cat-img { display: block; width: 100%; height: 240px; object-fit: cover; filter: grayscale(1); transition: filter .5s; animation: einblenden .5s ease-out; }
-.cat-img:hover { filter: none; }
-@keyframes einblenden { from { opacity: 0; clip-path: inset(0 0 100% 0); } to { opacity: 1; clip-path: inset(0); } }
-
-.daten-zeile {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 1rem;
-  padding: .4rem 0;
-  border-bottom: 1px solid rgba(236, 235, 230, .2);
-  animation: einblenden .4s ease-out both;
-}
-.daten-zeile:last-of-type { border-bottom: 0; }
-.daten-label { color: var(--terra); text-transform: uppercase; letter-spacing: .08em; font-size: .7rem; }
-.daten-wert { font-family: var(--font-titel); font-weight: 700; font-size: 1.3rem; text-align: right; }
-.daten-fuss { margin-top: .5rem; font-size: .7rem; color: rgba(236, 235, 230, .55); }
-.daten-tipp { margin-top: .6rem; font-family: var(--font-text); font-size: .95rem; color: var(--kalk); }
-
-.ergebnis-liste { display: block; text-align: left; padding: 1rem 1rem 1rem 2.4rem; margin-bottom: 0; }
-.ergebnis-liste li { padding: .5rem 0; border-bottom: 1px solid rgba(236, 235, 230, .15); }
-.ergebnis-liste li:last-child { border-bottom: 0; }
-.ergebnis-liste li[data-lat] { cursor: pointer; transition: color .2s, padding .3s; }
-.ergebnis-liste li[data-lat]:hover, .ergebnis-liste li.is-active { color: var(--terra); padding-left: .4rem; }
-.lade-kopf { display: flex; justify-content: space-between; gap: .75rem; font-family: var(--font-text); font-weight: 600; font-size: .95rem; color: var(--kalk); }
-.lade-km { font-family: var(--font-mono); color: var(--terra); white-space: nowrap; }
-.lade-adr { color: rgba(236, 235, 230, .8); }
-.lade-meta { color: rgba(236, 235, 230, .5); font-size: .68rem; }
-
-.ergebnis-chart { min-height: 340px; }
-.ergebnis-chart.chart-live { padding: .5rem; display: block; }
-.ergebnis-karte { min-height: 380px; }
-.ergebnis-karte.map-live { padding: 0; display: block; border: 1px solid var(--kalk); z-index: 0; }
-
-.info-zeile { color: rgba(236, 235, 230, .6); margin: .2rem 0 .8rem; }
 
 /* Formularfelder und Knöpfe */
-.feld-zeile { display: flex; gap: 0; margin-bottom: .5rem; }
 .feld {
   border: 1px solid currentColor;
   background: transparent;
@@ -424,10 +376,8 @@ a { text-underline-offset: .2em; text-decoration-thickness: 1px; }
   font-size: .85rem;
   padding: .65rem .8rem;
 }
-.sektion-dunkel .feld { border-color: var(--kalk); }
 .feld::placeholder { color: inherit; opacity: .45; }
 .feld:focus { background: transparent; color: inherit; border-color: var(--terra); box-shadow: 0 0 0 1px var(--terra); }
-.sektion-dunkel .feld:focus { background: #171716; }
 
 .knopf {
   align-self: flex-start;
@@ -459,17 +409,7 @@ a { text-underline-offset: .2em; text-decoration-thickness: 1px; }
 .knopf:disabled { opacity: .5; }
 .knopf i { margin-left: .4rem; transition: transform .3s; }
 .knopf:hover i { transform: translateX(4px); }
-.knopf-klein { margin-top: 0; border-left: 0; white-space: nowrap; }
 .knopf-voll { width: 100%; background: var(--schwarz); color: var(--kalk); border-color: var(--schwarz); padding: 1.1rem; font-size: .85rem; }
-
-/* Leaflet im Stil der Seite */
-.leaflet-container { font-family: var(--font-mono); background: var(--kalk-2); }
-.leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--schwarz); color: var(--kalk); box-shadow: none; }
-.leaflet-popup-content { font-size: .75rem; margin: .7rem .9rem; }
-.leaflet-container a.leaflet-popup-close-button { color: var(--kalk); }
-.leaflet-bar a { background: var(--schwarz); color: var(--kalk); border-color: #333; }
-.karte-kacheln { filter: grayscale(1) contrast(1.1) brightness(1.05); }
-.karte-pin { width: 16px; height: 16px; border: 2px solid var(--kalk); box-shadow: 0 0 0 1px var(--schwarz); }
 
 /* ---------- Preise ---------- */
 .preis-tabelle { width: 100%; border-collapse: collapse; margin-top: 1rem; }

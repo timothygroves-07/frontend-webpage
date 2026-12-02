@@ -8,7 +8,7 @@ Frontend-Projekt aus Modul 293: eine statische Website zur Vermietung einer (fik
 
 - `index.html`: Struktur und Inhalt
 - `styles.css`: Gestaltung (Bootstrap-Variablen überschrieben, eigene Klassen auf Deutsch)
-- `app.js`: Interaktivität, API-Features (jQuery) und Animationen (GSAP)
+- `app.js`: Interaktivität, Live-Daten (jQuery) und Animationen (GSAP)
 - `img/villa/`: Fotos von Unsplash
 - `docs/wireframe.drawio`: Wireframe (draw.io, noch aus der ersten Version)
 - `docs/validierung-und-tests.md`: W3C- und PageSpeed-Resultate mit Analyse
@@ -17,21 +17,16 @@ Frontend-Projekt aus Modul 293: eine statische Website zur Vermietung einer (fik
 
 - Bootstrap 5.3 und jQuery 3.7 via CDN
 - GSAP 3.12 mit ScrollTrigger (Scroll-Animationen, horizontale Galerie, Parallax)
-- Leaflet 1.9 mit OpenStreetMap-Kacheln
-- HighCharts 11
 - Schriften: Syne, Inter Tight, JetBrains Mono (Google Fonts)
 
 ## Features
 
 | Feature | API |
 |---|---|
-| a) Zufälliges Katzenbild | The Cat API |
-| b) Bitcoin-Kurs in USD und CHF | CoinGecko |
-| c) Wetter Zürich (Tmax, Tmin, Niederschlag) | Open-Meteo |
-| c+) Verlauf 5 Tage: Zürich gegen Villa | Open-Meteo, HighCharts |
-| d) 5 nächste Ladestationen ab Winterthur, Suche nach PLZ | BFE / opendata.swiss |
-| e) Karte der Villa, Abfahrtsort suchen mit Luftlinie, Klick auf Ladestation | Leaflet, geo.admin.ch |
+| „Gerade in Val d'Orcia“: Ortszeit, Temperatur, Himmel, Wind und Countdown bis Sonnenuntergang an der Villa, lädt beim Scrollen und aktualisiert sich selbst | Open-Meteo |
 | Buchungsformular mit Validierung, Saisonpreisen und POST an Webhook | webhook.site |
+
+> Die ursprünglichen Auftrags-Features (Katze, Bitcoin, Wetter Zürich mit Chart, Ladestationen Winterthur, Leaflet-Karte) wurden am 02.12.2026 auf Wunsch entfernt und durch die Live-Sektion ersetzt. Der Code ist in der Git-Historie (Commit `98e6496`).
 
 > Achtung: Die Webhook-URL steht öffentlich im Code. Wer sie kennt, kann die eingegangenen Anfragen auf webhook.site ansehen. Darum nur Testdaten eingeben. Free-URLs laufen nach 7 Tagen ab.
 
@@ -55,5 +50,6 @@ Die Seite läuft über GitHub Pages (Branch `main`, Root). Jeder Push auf `main`
 ## Noch offen
 
 - Button für die Google-Bildersuche (GET-Übung)
+- Neue webhook.site-URL einsetzen (alte seit 26.11.2026 abgelaufen)
 - Erkenntnisse aus PageSpeed umsetzen (siehe `docs/validierung-und-tests.md`)
 - Wireframe an das neue Design anpassen
