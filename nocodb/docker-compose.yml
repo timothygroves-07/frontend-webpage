@@ -1,0 +1,19 @@
+# NocoDB · Tabellen-Oberfläche für die Buchungen (läuft lokal auf dem Mac)
+# Start:  docker compose up -d     (im Ordner nocodb/)
+# Öffnen: http://localhost:8080
+# Stopp:  docker compose down
+#
+# NocoDB speichert seine eigenen Einstellungen (Konto, Ansichten) in ./data.
+# Die Buchungen selbst bleiben in der Supabase-Datenbank.
+
+services:
+  nocodb:
+    image: nocodb/nocodb:2026.11.0
+    container_name: villa-calce-nocodb
+    ports:
+      - "127.0.0.1:8080:8080"   # nur auf diesem Mac erreichbar
+    volumes:
+      - ./data:/usr/app/data
+    environment:
+      NC_DISABLE_TELE: "true"
+    restart: unless-stopped
