@@ -19,7 +19,7 @@ Danach http://localhost:8080 öffnen. Stoppen mit `docker compose down`. Docker 
 1. **Konto anlegen:** Beim ersten Öffnen fragt NocoDB nach E-Mail und Passwort. Das ist ein Konto nur für deine lokale NocoDB.
 2. **Datenbank verbinden:** Base erstellen → **Connect External Data** (oder „Data Source“) → **PostgreSQL**.
 3. Die Werte holst du in Supabase über den Button **Connect** oben im Projekt, Reiter **Session pooler** (der „Direct connection“ geht aus Docker auf dem Mac oft nicht, weil er nur IPv6 kann):
-   - **Host:** `aws-…-eu-west-1.pooler.supabase.com` (wie in Supabase angezeigt)
+   - **Host:** `aws-1-eu-west-1.pooler.supabase.com`
    - **Port:** `5432`
    - **User:** `postgres.rjehuscvojipzuelluat`
    - **Password:** dein Datenbank-Passwort vom Anlegen des Projekts
